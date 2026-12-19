@@ -422,6 +422,19 @@ impl Core {
         } else {
             self.tr("暂时无法检查更新", "Update check failed").into()
         };
+        if newer && data["automatic"] == true {
+            let detail = self.tr(
+                "从托盘完全退出并重新打开 CapySwitch，程序会校验并自动安装更新。更新不会中断当前工作。",
+                "Quit CapySwitch from the tray and reopen it to verify and install the update. Current work will continue uninterrupted.",
+            );
+            let response = self.dialog("message",json!([{"title":"CapySwitch-Dev","language":self.store.setting("language"),
+                "message":msg,"detail":detail,"buttons":[self.tr("知道了","OK"),self.tr("更新说明","Release notes")],
+                "cancelId":0,"defaultId":0,"primaryId":0}]))?;
+            if response["response"] == 1 {
+                self.dialog("open", json!([data["release"]]))?;
+            }
+            return Ok(data);
+        }
         let buttons = if newer {
             json!([
                 self.tr("下载更新", "Download"),

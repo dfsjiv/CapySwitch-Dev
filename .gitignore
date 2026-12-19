@@ -1,4 +1,11 @@
 node_modules/
+.local-build/
+/run/
+*.pfx
+*.pem
+*.key
+*.p12
+*.pkcs8
 release/
 dist/
 out/

@@ -187,6 +187,7 @@ function installFixture(appVersion, platform = "win32") {
     checkAccountQuota: async (id) => { fixture.calls.push(["quota", id]); if (fixture.failQuota) throw new Error("quota unavailable"); return { refreshed: !fixture.refreshError, reason: fixture.refreshError || "已刷新" }; },
     onStateChanged: (listener) => { fixture.notify = listener; },
     getVersion: async () => appVersion,
+    getUpdateStatus: async () => platform === "win32" ? "current" : null,
     fitMacPanel: async height => { fixture.panelHeight = height; },
     checkForUpdates: async () => ({ ok: true, comparison: 0 }),
     updateSettings: async (patch) => {
@@ -759,7 +760,13 @@ async function run() {
       return result;
     })()`), { hidden: true, scrollable: true, titleFixed: true, closeFixed: true, closeClickable: true, aboutVisible: true },
       "scrolling settings keeps the header and close button fixed while reaching About");
+    assert.match(await page.textContent("#startupUpdateStatus"), /dfsjiv\/CapySwitch-Dev.*Checked on startup/);
+    assert.equal(await page.getAttribute('[data-app-link="github"]', "href"), "https://github.com/dfsjiv/CapySwitch-Dev");
     await capture('settings-en-scrolled');
+    await evaluate("codexAuth.checkForUpdates = async () => ({ ok: true, automatic: true, comparison: 1, latestVersion: '1.2.3' })");
+    await click("#checkUpdatesBtn");
+    assert.match(await page.textContent("#updateStatus"), /v1.2.3 will be installed on next launch/);
+    await evaluate("codexAuth.checkForUpdates = async () => ({ ok: true, comparison: 0 })");
     await click('[data-close-dialog="settingsDialog"]');
     assert.equal(await evaluate("document.querySelector('#settingsDialog').open"), false, "close works after scrolling to the bottom");
     await click('#settingsBtn');

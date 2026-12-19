@@ -17,10 +17,15 @@ mod quota;
 mod recovery;
 mod schedule;
 mod services;
+#[cfg(all(windows, target_arch = "x86_64"))]
+mod soft_update;
 mod state;
 mod store;
 mod switching;
 mod tray;
+#[cfg(all(windows, target_arch = "x86_64"))]
+use soft_update as updates;
+#[cfg(not(all(windows, target_arch = "x86_64")))]
 mod updates;
 mod windows;
 use error::{Fail, Result};
@@ -31,6 +36,8 @@ fn main() {
         antigravity::tier::status_line();
         return;
     }
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    let _update_guard = soft_update::startup();
     desktop::launch()
 }
 #[cfg(any(windows, test))]

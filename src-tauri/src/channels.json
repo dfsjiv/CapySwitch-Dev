@@ -1,5 +1,6 @@
 {
   "getVersion": "app:version",
+  "getUpdateStatus": "updates:status",
   "checkForUpdates": "updates:check",
   "openAppLink": "app:open-link",
   "selectProvider": "provider:select",

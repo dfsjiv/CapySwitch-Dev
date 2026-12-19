@@ -126,7 +126,9 @@ pub fn background(app: &AppHandle, op: &str, a: &V, home: &Path, root: &Path) ->
             let u = tauri::Url::parse(string(&a[0])?).map_err(|_| "链接无效。")?;
             let allowed = match u.host_str() {
                 Some("github.com") => {
-                    u.path() == "/GboyCode/CodexAuth"
+                    u.path() == "/dfsjiv/CapySwitch-Dev"
+                        || u.path().starts_with("/dfsjiv/CapySwitch-Dev/releases/")
+                        || u.path() == "/GboyCode/CodexAuth"
                         || u.path().starts_with("/GboyCode/CodexAuth/releases/")
                 }
                 Some("codexauth.toagi.cc") => u.path() == "/",
@@ -304,6 +306,7 @@ fn permitted(label: &str, op: &str) -> bool {
         "gravity:open" => true,
         "app:version"
         | "updates:check"
+        | "updates:status"
         | "app:open-link"
         | "state:get"
         | "quota:get"
@@ -352,7 +355,7 @@ fn valid(op: &str, a: &V) -> bool {
         return false;
     }
     match op {
-        "updates:check" => a.as_array().is_some_and(Vec::is_empty),
+        "updates:status" | "updates:check" => a.as_array().is_some_and(Vec::is_empty),
         "provider:select" => matches!(a[0].as_str(), Some("codex" | "gravity")) && a[1].is_null(),
         "gravity:auth-state" => {
             (a[0].is_null() || a[0].is_boolean()) && (a[1].is_null() || a[1].is_boolean())
@@ -450,6 +453,12 @@ async fn handle(w: &WebviewWindow, op: &str, a: V) -> Result<V> {
     }
     match op {
         "app:version" => return Ok(json!(env!("CARGO_PKG_VERSION"))),
+        "updates:status" => {
+            #[cfg(all(windows, target_arch = "x86_64"))]
+            return Ok(json!(crate::soft_update::status()));
+            #[cfg(not(all(windows, target_arch = "x86_64")))]
+            return Ok(V::Null);
+        }
         "app:open-link" | "path:open" => {
             let app = app.clone();
             if op == "app:open-link" && label == "main" && a[0] == "startup-settings" {
@@ -466,6 +475,9 @@ async fn handle(w: &WebviewWindow, op: &str, a: V) -> Result<V> {
             let (kind, args) = if op == "app:open-link" {
                 let url = match string(&a[0])? {
                     "website" => "https://codexauth.toagi.cc",
+                    #[cfg(all(windows, target_arch = "x86_64"))]
+                    "github" => crate::soft_update::REPOSITORY,
+                    #[cfg(not(all(windows, target_arch = "x86_64")))]
                     "github" => "https://github.com/GboyCode/CodexAuth",
                     "developer" => "https://ryanlin.me/assets/contact/wechat-qr.png",
                     "antigravity-cli" => "https://antigravity.google/docs/getting-started/?tab=cli",

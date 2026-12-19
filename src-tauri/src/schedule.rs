@@ -72,7 +72,12 @@ impl Schedule {
             attempt: V::Null,
             keep_at: V::Null,
             sync_at: V::Null,
-            update: t + 3000,
+            // The fork's Windows x64 startup check has already run before the vault opened.
+            update: t + if cfg!(all(windows, target_arch = "x86_64")) {
+                86_400_000
+            } else {
+                3000
+            },
             keep: t + 90000,
             subscription: t + 10000,
             revocation: t + 5000,

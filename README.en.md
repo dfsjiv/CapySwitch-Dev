@@ -1,6 +1,23 @@
 <img src="site/assets/codex.svg" width="84" alt="CapySwitch" />
 
-# CapySwitch
+# CapySwitch-Dev
+
+[Windows x64 portable download](https://github.com/dfsjiv/CapySwitch-Dev/releases/latest/download/CapySwitch.exe) · [Releases](https://github.com/dfsjiv/CapySwitch-Dev/releases/latest) · [中文说明](README.md)
+
+This community fork of [GboyCode/CodexAuth](https://github.com/GboyCode/CodexAuth) is based on 0.3.2. It publishes a separate Windows x64 channel. Quit the original app from the tray before starting this build. Both share the local account store.
+
+Save `CapySwitch.exe` in its own writable folder and open it. On each regular launch it checks this fork's latest release without a GitHub login. The updater verifies a signed manifest, version, size and SHA-256 before replacing the executable. A failed version probe triggers rollback. The EXE has no Authenticode certificate. The optional [PowerShell installer](https://github.com/dfsjiv/CapySwitch-Dev/releases/latest/download/Update-CapySwitch.ps1) verifies the download before launching it.
+
+- **One-time resume.** Opt in before switching accounts in the panel or widget. Only recent quota and sign-in interruptions are eligible. Confirm the destination can access the existing context. A changed conversation or an uncertain send prevents duplicates.
+- **Erase local account.** Review the account, impact and leak warning. Type `DELETE` to confirm. Erasing the active account closes Codex and removes the matching `auth.json` without a fresh logout backup. Erasing a standby account leaves the current login alone. Unidentified files are kept and reported.
+- **Updates.** Run the same file next time. Use `--check-update` to check without opening the account store or `--update-only` to apply a release without opening the UI. Use `--skip-update` to skip once.
+
+If credentials may be exposed, [sign out of all devices](https://help.openai.com/en/articles/9243857-how-do-i-log-out-of-all-of-my-devices). Local deletion cannot revoke remote sessions or erase external copies.
+
+[Upstream PR #6](https://github.com/GboyCode/CodexAuth/pull/6) contains the account features only. The signed update channel stays in this fork. See [build, update and recovery instructions in Chinese](docs/soft-update.md).
+
+<details>
+<summary>Original project's guide and history (upstream downloads and update channel)</summary>
 
 [中文](README.md) · [Downloads](https://github.com/GboyCode/CodexAuth/releases) · [0.3.0 upgrade guide](docs/releases/0.3.0.md)
 
@@ -493,6 +510,8 @@ Valid credentials may avoid signing in again, but cannot bypass verification. Ex
 - Earned reset counts are shown only from structured local Codex records. Missing data is Unknown, not zero. Stale or expired records are labeled; there are no online queries or reset-redemption actions.
 - Local diagnostics show the running app version, credential sync and log availability. A corrupted account index is recovered from decryptable snapshots after preserving the damaged index and encrypted blobs in a recovery directory.
 - Run `npm run local-data:validate` for the fixture-based parser, recovery and integration checks.
+
+</details>
 
 </details>
 

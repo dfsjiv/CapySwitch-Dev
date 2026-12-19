@@ -1,5 +1,12 @@
 (function (root) {
   const messages = {
+    "启动检查完成，当前已是最新版本。": "Checked on startup. You are up to date.",
+    "已自动更新并验证新版本。": "The update was installed and verified.",
+    "启动时无法连接 GitHub，已继续使用当前版本。": "GitHub was unavailable on startup. Using your current version.",
+    "本次更新已取消，下次启动时重试。": "Update cancelled. We will retry on next launch.",
+    "自动更新未完成。请检查网络、安装目录权限和发布文件，或手动检查更新。": "Update failed. Check your connection, write permissions and release files, or check again manually.",
+    "本次启动已跳过自动更新。": "Skipped automatic updates for this launch.",
+    "发现 v{0}，下次启动时自动安装": "v{0} will be installed on next launch",
     "本机账号库已清除，但登录文件再次出现。请关闭其他客户端并检查 auth.json。": "The vault entry was erased, but the sign-in file reappeared. Close other clients and check auth.json.",
     "仅本次。重启 Codex，继续最近 30 分钟内因额度用尽或登录失效中断的任务。": "Restart Codex and resume tasks interrupted by quota or sign-in failures in the last 30 minutes. This switch only.",
     "本次换号后续任务": "Resume tasks on this switch",

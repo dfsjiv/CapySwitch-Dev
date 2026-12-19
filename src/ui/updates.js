@@ -5,6 +5,16 @@
   const labels = [...document.querySelectorAll("#appVersion, [data-app-version]")];
   const status = document.querySelector("#updateStatus");
   const api = window.codexAuth;
+  const startup = document.querySelector("#startupUpdateStatus");
+  const launchMessages = {
+    current: "启动检查完成，当前已是最新版本。",
+    updated: "已自动更新并验证新版本。",
+    offline: "启动时无法连接 GitHub，已继续使用当前版本。",
+    cancelled: "本次更新已取消，下次启动时重试。",
+    failed: "自动更新未完成。请检查网络、安装目录权限和发布文件，或手动检查更新。",
+    disabled: "本次启动已跳过自动更新。"
+  };
+  let launchMessage = null;
   let checking = false;
   let version = null;
   let statusMessage = [];
@@ -14,6 +24,10 @@
       button.title = version ? t("当前版本 v{0}，点击从 GitHub 检查更新", version) : t("检查更新");
       button.setAttribute("aria-label", button.title);
     });
+    if (startup && launchMessage) {
+      startup.hidden = false;
+      startup.textContent = "dfsjiv/CapySwitch-Dev · " + t(launchMessage);
+    }
     if (status) status.textContent = statusMessage.length ? t(...statusMessage) : "";
   }
   function setStatus(...message) {
@@ -23,6 +37,15 @@
   }
   document.addEventListener("languagechange", render);
   api.getVersion().then((value) => { version = value; render(); }).catch(render);
+  if (startup && typeof api.getUpdateStatus === "function") {
+    api.getUpdateStatus().then(code => {
+      if (!Object.hasOwn(launchMessages, code)) return;
+      launchMessage = launchMessages[code];
+      const link = document.querySelector('[data-app-link="github"]');
+      if (link) link.href = "https://github.com/dfsjiv/CapySwitch-Dev";
+      render();
+    }).catch(() => {});
+  }
   async function check() {
     if (checking) return;
     checking = true;
@@ -31,6 +54,7 @@
     try {
       const result = await api.checkForUpdates();
       setStatus(...(result.busy ? ["另一个窗口正在检查更新"] : !result.ok ? ["检查失败，可点击重试"]
+        : result.comparison > 0 && result.automatic ? ["发现 v{0}，下次启动时自动安装", result.latestVersion]
         : result.comparison > 0 ? ["发现新版本 v{0}", result.latestVersion]
           : result.comparison === 0 ? ["当前已是最新正式版"]
             : result.comparison < 0 ? ["本机版本较新 · GitHub v{0}", result.latestVersion] : ["已检查 · GitHub v{0}", result.latestVersion]));

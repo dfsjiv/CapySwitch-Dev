@@ -1,6 +1,6 @@
 {
   "name": "capyswitch",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "private": true,
   "description": "CapySwitch manages Codex and Antigravity accounts on Windows and macOS.",
   "author": "GboyCode",
@@ -23,12 +23,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GboyCode/CodexAuth.git"
+    "url": "git+https://github.com/dfsjiv/CapySwitch-Dev.git"
   },
   "bugs": {
-    "url": "https://github.com/GboyCode/CodexAuth/issues"
+    "url": "https://github.com/dfsjiv/CapySwitch-Dev/issues"
   },
-  "homepage": "https://github.com/GboyCode/CodexAuth#readme",
+  "homepage": "https://github.com/dfsjiv/CapySwitch-Dev#readme",
   "scripts": {
     "start": "cargo run --locked --manifest-path src-tauri/Cargo.toml",
     "dev": "npm start",

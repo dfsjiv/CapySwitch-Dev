@@ -1,6 +1,48 @@
 <img src="site/assets/codex.svg" width="84" alt="CapySwitch" />
 
-# CapySwitch
+# CapySwitch-Dev
+
+[下载 Windows x64 免安装版](https://github.com/dfsjiv/CapySwitch-Dev/releases/latest/download/CapySwitch.exe) · [发行说明](https://github.com/dfsjiv/CapySwitch-Dev/releases/latest) · [自动更新和回退](docs/soft-update.md) · [English](README.en.md)
+
+这是 [GboyCode/CodexAuth](https://github.com/GboyCode/CodexAuth) 的社区 Fork，基于 0.3.2。此分支面向 Windows x64，独立发布。感谢原作者 GboyCode。
+
+## 开始使用
+
+1. 从托盘完全退出已打开的 CapySwitch。两个版本共用本机账号库和 Codex 登录文件。
+2. 将 **CapySwitch.exe** 放到单独、可写的文件夹，双击启动。想在首次运行前验证下载文件，可使用 [PowerShell 下载脚本](https://github.com/dfsjiv/CapySwitch-Dev/releases/latest/download/Update-CapySwitch.ps1)。
+3. 以后直接打开同一个 EXE。每次启动会检查本 Fork 的新版本，自动验证、替换并重新打开。其他电脑无需登录 GitHub。应用内「设置 → 关于 CapySwitch」显示检查结果。
+
+此前的上游版和早期开发版需手动切换一次。发布清单带有签名，Windows 程序本身没有 Authenticode 证书。
+
+## 新增功能
+
+| 场景 | 操作与效果 |
+| --- | --- |
+| 额度耗尽或登录失效 | 手动切换前在主面板勾选「本次换号后续任务」，或在浮窗勾选「续任务」。确认新账号能访问原上下文后，重启并核验最近 30 分钟内的匹配任务。手动停止和正常完成的任务不续做。 |
+| 清除本机凭据 | 点目标账号的「更多 → 清除本机账号…」。确认影响范围后输入「确认清除」。当前账号会关闭 Codex 并移除匹配的 `auth.json`，备用账号保留当前登录。清理可识别的凭据和备份，未能核实的文件会报告。 |
+| 软件升级 | 内置更新器只接受本渠道签名的更高稳定版本。支持取消、离线启动和回退。完整下载一个 EXE，保留账号库和设置。 |
+
+**清除无法撤销，请先保存工作。** 如果凭据可能泄露，还应立即[退出所有设备](https://help.openai.com/en/articles/9243857-how-do-i-log-out-of-all-of-my-devices)。本地删除不会撤销远程会话，也不能删除已导出的文件。
+
+[功能说明与源码入口](docs/resume-and-erase.md) · [构建和发布步骤](docs/soft-update.md) · [提交上游审核的 PR #6](https://github.com/GboyCode/CodexAuth/pull/6)
+
+<details>
+<summary>清除账号的两步提醒（示例数据）</summary>
+
+![核实账号、登录文件和影响范围](docs/images/erase-warning.png)
+
+![输入完整确认文字后才可清除](docs/images/erase-confirm.png)
+
+</details>
+
+## 项目原理
+
+Tauri 2 承载界面，Rust 后端串行处理凭据写入。Windows 本地账号快照使用 DPAPI 保护。换号时读取目标快照，检查客户端进程，备份原登录并写入目标 `auth.json`。手动续做复用已有恢复队列，在原会话中发出继续指令。清除功能走独立流程，避免产生新的退出备份。
+
+`contrib/resume-and-erase` 是上游审核分支。`feature/capyswitch-soft-update` 是本 Fork 的发布分支，额外包含本仓库的更新源和签名公钥。`main` 保留上游基线。原作者的合并决定以 PR 页面为准。
+
+<details>
+<summary>原项目的使用说明和版本历史（原版下载与更新方式仅适用于上游）</summary>
 
 [English](README.en.md) · [下载与发行说明](https://github.com/GboyCode/CodexAuth/releases) · [0.3.0 升级指南](docs/releases/0.3.0.md)
 
@@ -513,6 +555,8 @@ Windows 安装包为 `.codexauth` 加密凭证安装独立的 ICO 文件，并�
 - 重置次数只接受结构化本地 Codex 记录；没有记录显示“未知”，旧记录或过期记录明确标注。不联网查询，也不提供兑换重置操作。
 - 自检展示实际运行版本、凭据同步与日志状态；索引损坏时先保留原索引和加密快照，再恢复可解密账号。恢复目录不自动删除。
 - 当前账号统计从最近一次切换起，不能据此推断其他设备用量。首次完整统计可能较慢，后续复用未变化文件的解析结果。
+
+</details>
 
 </details>
 
