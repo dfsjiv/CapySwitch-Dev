@@ -66,8 +66,8 @@ pwsh -NoProfile -File scripts/windows-local.ps1 -Task All
 
 用户电脑只需下载一次。每次发版由有写权限和本机签名密钥的维护者执行。普通提交和上游 PR 不会触发自动发版。
 
-1. 在 `feature/capyswitch-soft-update` 分支完成改动，运行 `node scripts/set-version.js 0.3.6`（替换为新版本号），同步 npm、Tauri、Cargo 及锁文件。
-2. 编写 `docs/releases/capyswitch-v0.3.6.md`，检查实际改动后提交。确保 `fork` 远程指向 `https://github.com/dfsjiv/CapySwitch-Dev.git`，GitHub CLI 已登录。不要将凭据、私钥、构建目录或账号文件加入 Git。
+1. 在 `feature/capyswitch-soft-update` 分支完成改动，运行 `node scripts/set-version.js 0.3.7`（替换为新版本号），同步 npm、Tauri、Cargo 及锁文件。
+2. 编写 `docs/releases/capyswitch-v0.3.7.md`，检查实际改动后提交。确保 `fork` 远程指向 `https://github.com/dfsjiv/CapySwitch-Dev.git`，GitHub CLI 已登录。不要将凭据、私钥、构建目录或账号文件加入 Git。
 3. 在原发布机、原 Windows 用户下运行以下命令。不带 `-Publish` 时只构建、测试和签名，不推送。
 
 ```powershell
